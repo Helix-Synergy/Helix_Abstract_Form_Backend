@@ -7,17 +7,26 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
   fileFilter: (req, file, cb) => {
-    const allowed = [
-      "image/jpeg", "image/png", "image/jpg", "image/webp",
-      "application/pdf",
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ];
-    if (allowed.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error(`File type not allowed: ${file.mimetype}`), false);
-    }
+    const extension = require("path").extname(file.originalname || "").toLowerCase();
+    const mimeTypes = {
+      photo: new Map([
+        [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"],
+        [".png", "image/png"], [".webp", "image/webp"]
+      ]),
+      abstract: new Map([
+        [".pdf", "application/pdf"],
+        [".doc", "application/msword"],
+        [".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
+      ]),
+      biography: new Map([
+        [".pdf", "application/pdf"],
+        [".doc", "application/msword"],
+        [".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
+      ])
+    };
+    const allowed = mimeTypes[file.fieldname];
+    if (allowed && allowed.get(extension) === file.mimetype) return cb(null, true);
+    return cb(new Error("Unsupported file type for this upload field"), false);
   }
 });
 
