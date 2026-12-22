@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { submitForm, getAllForms } = require("../controllers/controllers");
 const upload = require("../middleware/middleware");
+const requireAdmin = require("../middleware/requireAdmin");
 
 const uploadFields = upload.fields([
   { name: "photo", maxCount: 1 },
@@ -10,6 +11,6 @@ const uploadFields = upload.fields([
 ]);
 
 router.post("/submit", uploadFields, submitForm);
-router.get("/all", getAllForms);
+router.get("/all", requireAdmin, getAllForms);
 
 module.exports = router;
